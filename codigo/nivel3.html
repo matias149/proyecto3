@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nivel 3</title>
+    <link rel="stylesheet" href="../estilos/style.css">
+
+    <style>
+        .btn-sonido{
+            position: fixed;
+            top: 100px;
+            right: 100px;
+            width: 100px;
+            height: 100px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            font-size: 28px;
+            cursor: pointer;
+            z-index: 10000;
+            box-shadow: 0 8px 16px rgba(0,0,0,.25);
+        }
+
+        .btn-sonido:hover{
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="transicion"></div>
+
+    <button class="btn-regresar" onclick="irPagina('nivel2.html')">
+        ⬅ Volver
+    </button>
+
+    <button class="btn-sonido" onclick="hablarActual()">🔊</button>
+
+    <h1 class="titulo-nivel">Nivel 3</h1>
+
+    <div class="panel-central">
+        <div id="dialogoRPG" class="dialogo-rpg">
+            <img id="retratoMaestro" src="" class="retrato" alt="Maestro">
+            <div class="caja-texto">
+                <h3 id="nombreRPG">Sonic</h3>
+                <p id="textoRPG">Arrastra las letras para completar la palabra.</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="nivel3-contenedor">
+        <section class="nivel3-letras" id="letrasDisponibles"></section>
+
+        <section class="nivel3-juego">
+            <img id="imagenNivel3" class="imagen-nivel3" src="" alt="Imagen del nivel 3">
+            <div class="palabra-objetivo" id="palabraObjetivo"></div>
+        </section>
+    </main>
+
+    <script>
+        const puzzles = [
+            {
+                imagen: "../estilos/lapiz.png",
+                audio: "lápiz",
+                palabra: "_API_",
+                faltantes: ["L", "Z"],
+                opciones: ["L", "Z", "Y"]
+            },
+            {
+                imagen: "../estilos/sol.png",
+                audio: "sol",
+                palabra: "_O_",
+                faltantes: ["S", "L"],
+                opciones: ["S", "L", "P"]
+            },
+            {
+                imagen: "../estilos/gato.png",
+                audio: "gato",
+                palabra: "_A_O",
+                faltantes: ["G", "T"],
+                opciones: ["G", "T", "R"]
+            },
+            {
+                imagen: "../estilos/coche.png",
+                audio: "coche",
+                palabra: "C_ch_",
+                faltantes: ["O", "E"],
+                opciones: ["E", "O", "M"]
+            },
+            {
+                imagen: "../estilos/dona.jfif",
+                audio: "dona",
+                palabra: "D_N_",
+                faltantes: ["O", "A"],
+                opciones: ["O", "A", "U"]
+            }
+        ];
+
+        let bolsa = [];
+        let completadas = 0;
+        let puzzleActual = null;
+        let aciertos = 0;
+        let generoActual = "hombre";
+        let audioActual = "";
+
+        function obtenerPersonaje(id) {
+            id = Number(id) || 1;
+
+            if (id === 1) {
+                return {
+                    nombre: "Sonic",
+                    imagen: "../estilos/profe1.png",
+                    genero: "hombre"
+                };
+            }
+
+            if (id === 2) {
+                return {
+                    nombre: "Mario Bros",
+                    imagen: "../estilos/profe2.png",
+                    genero: "hombre"
+                };
+            }
+
+            if (id === 3) {
+                return {
+                    nombre: "Leonardo",
+                    imagen: "../estilos/profe3.png",
+                    genero: "hombre"
+                };
+            }
+
+            if (id === 4) {
+                return {
+                    nombre: "Peach",
+                    imagen: "../estilos/princesa1.png",
+                    genero: "mujer"
+                };
+            }
+
+            if (id === 5) {
+                return {
+                    nombre: "Cenicienta",
+                    imagen: "../estilos/princesa2.png",
+                    genero: "mujer"
+                };
+            }
+
+            return {
+                nombre: "Sonic",
+                imagen: "../estilos/profe1.png",
+                genero: "hombre"
+            };
+        }
+
+        function hablar(texto, genero){
+            speechSynthesis.cancel();
+
+            function reproducir(){
+                const mensaje = new SpeechSynthesisUtterance(texto);
+                const voces = speechSynthesis.getVoices();
+
+                let voz = null;
+
+                if(genero === "mujer"){
+                    voz =
+                        voces.find(v => v.name.toLowerCase().includes("sabina")) ||
+                        voces.find(v => v.name.toLowerCase().includes("helena")) ||
+                        voces.find(v => v.name.toLowerCase().includes("google")) ||
+                        voces.find(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+
+                    mensaje.pitch = 1.7;
+                    mensaje.rate = 1;
+                }else{
+                    voz =
+                        voces.find(v => v.name.toLowerCase().includes("microsoft")) ||
+                        voces.find(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+
+                    mensaje.pitch = 1;
+                    mensaje.rate = 1;
+                }
+
+                if(voz) mensaje.voice = voz;
+
+                mensaje.lang = "es-MX";
+
+                speechSynthesis.speak(mensaje);
+            }
+
+            const voces = speechSynthesis.getVoices();
+
+            if(voces.length === 0){
+                speechSynthesis.onvoiceschanged = reproducir;
+            }else{
+                reproducir();
+            }
+        }
+
+        function hablarActual(){
+            if(audioActual){
+                hablar(audioActual, generoActual);
+            }
+        }
+
+        function mezclar(arr) {
+            return arr.sort(() => Math.random() - 0.5);
+        }
+
+        function cargarMaestro() {
+            const id = Number(localStorage.getItem("maestroID")) || 1;
+            const personaje = obtenerPersonaje(id);
+
+            generoActual = personaje.genero;
+
+            document.getElementById("nombreRPG").textContent = personaje.nombre;
+            document.getElementById("retratoMaestro").src = personaje.imagen;
+            document.getElementById("textoRPG").textContent = "Completa con las letras que faltan.";
+
+            hablar("Completa con las letras que faltan", personaje.genero);
+        }
+
+        function cargarPuzzle() {
+            if (bolsa.length === 0) {
+                bolsa = [...puzzles];
+            }
+
+            puzzleActual = bolsa.splice(Math.floor(Math.random() * bolsa.length), 1)[0];
+            completadas = 0;
+            audioActual = puzzleActual.audio || "";
+
+            document.getElementById("imagenNivel3").src = puzzleActual.imagen;
+
+            const letras = document.getElementById("letrasDisponibles");
+            const palabra = document.getElementById("palabraObjetivo");
+
+            letras.innerHTML = "";
+            palabra.innerHTML = "";
+
+            mezclar([...puzzleActual.opciones]).forEach((letra, i) => {
+                const btn = document.createElement("button");
+                btn.className = "letra-drag";
+                btn.textContent = letra;
+                btn.draggable = true;
+                btn.id = "drag" + i + Date.now();
+
+                btn.ondragstart = e => {
+                    e.dataTransfer.setData("texto", letra);
+                    e.dataTransfer.setData("id", btn.id);
+                };
+
+                letras.appendChild(btn);
+            });
+
+            let indice = 0;
+
+            for (const c of puzzleActual.palabra) {
+                if (c === "_") {
+                    const slot = document.createElement("div");
+                    slot.className = "slot-letra";
+                    slot.dataset.correcta = puzzleActual.faltantes[indice];
+
+                    slot.ondragover = e => e.preventDefault();
+
+                    slot.ondrop = e => {
+                        e.preventDefault();
+
+                        if (slot.classList.contains("lleno")) return;
+
+                        const letra = e.dataTransfer.getData("texto");
+                        const id = e.dataTransfer.getData("id");
+
+                        if (letra === slot.dataset.correcta) {
+                            slot.textContent = letra;
+                            slot.classList.add("lleno");
+
+                            const boton = document.getElementById(id);
+                            if (boton) boton.style.display = "none";
+
+                            completadas++;
+
+                            if (completadas === puzzleActual.faltantes.length) {
+                                aciertos++;
+
+                                if (aciertos >= 3) {
+                                    document.getElementById("textoRPG").textContent = "¡Ganaste! Pasando al siguiente nivel.";
+                                    hablar("Ganaste. Pasando al siguiente nivel", generoActual);
+
+                                    setTimeout(() => {
+                                        irPagina("nivel4.html");
+                                    }, 2200);
+                                } else {
+                                    document.getElementById("textoRPG").textContent = "Muy bien. Sigue con la siguiente palabra.";
+                                    hablar("Muy bien. Sigue con la siguiente palabra", generoActual);
+
+                                    setTimeout(() => {
+                                        cargarPuzzle();
+                                    }, 1800);
+                                }
+                            }
+                        } else {
+                            slot.classList.add("error");
+                            hablar("Intenta otra vez", generoActual);
+
+                            setTimeout(() => {
+                                slot.classList.remove("error");
+                            }, 300);
+                        }
+                    };
+
+                    palabra.appendChild(slot);
+                    indice++;
+                } else {
+                    const span = document.createElement("span");
+                    span.className = "letra-fija";
+                    span.textContent = c;
+                    palabra.appendChild(span);
+                }
+            }
+        }
+
+        function irPagina(pagina) {
+            const t = document.getElementById("transicion");
+            t.style.top = "0";
+
+            setTimeout(() => {
+                location.href = pagina;
+            }, 800);
+        }
+
+        window.onload = () => {
+            const t = document.getElementById("transicion");
+
+            t.style.top = "0";
+
+            setTimeout(() => {
+                t.style.top = "-150vh";
+            }, 50);
+
+            cargarMaestro();
+            cargarPuzzle();
+        };
+    </script>
+
+</body>
+</html>

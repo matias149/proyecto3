@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Numeros - Nivel 1</title>
+<link rel="stylesheet" href="../estilos/style.css">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    overflow:hidden;
+}
+
+.titulo-nivel{
+    text-align:center;
+    margin-top:20px;
+    font-size:38px;
+}
+
+.btn-regresar{
+    position:absolute;
+    top:15px;
+    left:15px;
+    padding:10px 16px;
+    font-size:18px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+}
+
+.panel-juego{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:40px;
+    margin-top:20px;
+}
+
+.botones-operacion{
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+
+    /* CAMBIA X AQUÍ */
+    position:relative;
+    left: 80px;
+}
+
+.btn-op{
+    width:90px;
+    height:90px;
+    font-size:50px;
+    left: 200px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.zona-pinguinos{
+    position:relative;
+    width:55%;
+    height:420px;
+}
+
+.pinguino{
+    width: 110px;
+    height:110px;
+    object-fit:contain;
+    position:absolute;
+    transition:0.3s;
+}
+
+.numero-total{
+    width: 5px;
+    bottom: 150px;
+    text-align:center;
+    font-size:400px;
+    font-weight:bold;
+
+    /* CAMBIA X AQUÍ */
+    position:relative;
+    right: 250px;
+}
+
+.dialogo-rpg{
+    width:80%;
+    margin:auto;
+    margin-top:10px;
+}
+
+.retrato{
+    width:90px;
+}
+
+.btn-siguiente{
+    position:absolute;
+    right:18px;
+    bottom: 867px;
+    padding:14px 22px;
+    font-size:18px;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    font-weight:bold;
+    background-color: #ffcc00;
+}
+
+.btn-siguiente:hover{
+    transform:scale(1.05);
+}
+
+#transicion{
+    position:fixed;
+    top:-150vh;
+    left:0;
+    width:100%;
+    height:150vh;
+    background-image:url("../estilos/fondolegos2.png");
+    z-index:999;
+    transition:0.8s;
+}
+</style>
+</head>
+
+<body>
+
+<div id="transicion"></div>
+
+<button class="btn-regresar" onclick="irPagina('../index.html')">
+⬅ Volver
+</button>
+
+<h1 class="titulo-nivel">Nivel 1</h1>
+
+<div class="panel-central">
+    <div class="dialogo-rpg">
+
+        <img id="retratoMaestro"
+        src="../estilos/profe1.png"
+        class="retrato">
+
+        <div class="caja-texto">
+            <h3 id="nombreRPG">Sonic</h3>
+            <p id="textoRPG">Usa suma y resta con los pingüinos.</p>
+        </div>
+
+    </div>
+</div>
+
+<div class="panel-juego">
+
+    <div class="botones-operacion">
+        <button style="left: 80px;" class="btn-op" onclick="sumar()">＋</button>
+        <button style="left: 80px;" class="btn-op" onclick="restar()">－</button>
+    </div>
+
+    <div class="zona-pinguinos" id="zonaPinguinos"></div>
+
+    <div style="width: 600px; height: 100px;" class="numero-total" id="numeroTotal">1</div>
+
+</div>
+
+<button class="btn-siguiente" onclick="irPagina('nivel2M.html')">
+➡ Nivel 2
+</button>
+
+
+<script>
+let cantidad = 1;
+let generoActual = "hombre";
+
+/* =========================
+PERSONAJES
+========================= */
+function obtenerPersonaje(id){
+
+    id = Number(id) || 1;
+
+    if(id == 1){
+        return {
+            nombre:"Sonic",
+            imagen:"../estilos/profe1.png",
+            genero:"hombre"
+        };
+    }
+
+    if(id == 2){
+        return {
+            nombre:"Mario Bros",
+            imagen:"../estilos/profe2.png",
+            genero:"hombre"
+        };
+    }
+
+    if(id == 3){
+        return {
+            nombre:"Leonardo",
+            imagen:"../estilos/profe3.png",
+            genero:"hombre"
+        };
+    }
+
+    if(id == 4){
+        return {
+            nombre:"Peach",
+            imagen:"../estilos/princesa1.png",
+            genero:"mujer"
+        };
+    }
+
+    if(id == 5){
+        return {
+            nombre:"Cenicienta",
+            imagen:"../estilos/princesa2.png",
+            genero:"mujer"
+        };
+    }
+
+    return {
+        nombre:"Sonic",
+        imagen:"../estilos/profe1.png",
+        genero:"hombre"
+    };
+}
+
+/* =========================
+VOZ
+========================= */
+function hablar(texto,genero){
+
+    speechSynthesis.cancel();
+
+    function reproducir(){
+
+        const mensaje = new SpeechSynthesisUtterance(texto);
+        const voces = speechSynthesis.getVoices();
+
+        let voz = null;
+
+        if(genero == "mujer"){
+
+            voz =
+            voces.find(v=>v.name.includes("Sabina")) ||
+            voces.find(v=>v.name.includes("Helena")) ||
+            voces.find(v=>v.lang.includes("es"));
+
+            mensaje.pitch = 1.7;
+            mensaje.rate = 1;
+
+        }else{
+
+            voz =
+            voces.find(v=>v.name.includes("Microsoft")) ||
+            voces.find(v=>v.lang.includes("es"));
+
+            mensaje.pitch = 1;
+            mensaje.rate = 1;
+        }
+
+        if(voz) mensaje.voice = voz;
+
+        mensaje.lang = "es-MX";
+
+        speechSynthesis.speak(mensaje);
+    }
+
+    let voces = speechSynthesis.getVoices();
+
+    if(voces.length == 0){
+        speechSynthesis.onvoiceschanged = reproducir;
+    }else{
+        reproducir();
+    }
+}
+
+/* =========================
+APLAUSO
+========================= */
+function aplauso(){
+
+    const audio = new Audio("../estilos/aplauso.mp3");
+    audio.volume = 0.7;
+    audio.play();
+}
+
+/* =========================
+DIBUJAR PINGUINOS
+========================= */
+function actualizarPantalla(){
+
+    const zona = document.getElementById("zonaPinguinos");
+    const numero = document.getElementById("numeroTotal");
+
+    zona.innerHTML = "";
+    numero.textContent = cantidad;
+
+    const posiciones = [
+        {x:30,  y:20},
+        {x:160, y:10},
+        {x:290, y:20},
+
+        {x:60,  y:145},
+        {x:210, y:135},
+
+        {x:30,  y:270},
+        {x:160, y:260},
+        {x:290, y:270},
+
+        {x:60,  y:395},
+        {x:210, y:385},
+    ];
+
+    for(let i=0;i<cantidad;i++){
+
+        const img = document.createElement("img");
+
+        img.src = "../estilos/pinguino.png";
+        img.className = "pinguino";
+
+        img.style.left = posiciones[i].x + "px";
+        img.style.top  = posiciones[i].y + "px";
+
+        zona.appendChild(img);
+    }
+}
+
+/* =========================
+SUMAR
+========================= */
+function sumar(){
+
+    if(cantidad >= 10) return;
+
+    cantidad++;
+
+    actualizarPantalla();
+    aplauso();
+    setTimeout(() => {
+        hablar("Ahora hay " + cantidad + " pingüinos", generoActual);
+    }, 500);
+}
+/* =========================
+RESTAR
+========================= */
+function restar(){
+
+    if(cantidad <= 1){
+        hablar("No puedes quitar más", generoActual);
+        return;
+    }
+
+    cantidad--;
+
+    actualizarPantalla();
+    aplauso();
+    setTimeout(() => {
+        hablar("Ahora hay " + cantidad + " pingüinos", generoActual);
+    }, 500);
+}
+
+/* =========================
+CAMBIAR PAGINA
+========================= */
+function irPagina(pagina){
+
+    const t = document.getElementById("transicion");
+
+    t.style.top = "0";
+
+    setTimeout(()=>{
+        location.href = pagina;
+    },800);
+}
+
+/* =========================
+INICIO
+========================= */
+window.onload = ()=>{
+
+    const t = document.getElementById("transicion");
+
+    t.style.top = "0";
+
+    setTimeout(()=>{
+        t.style.top = "-150vh";
+    },50);
+
+    const id = localStorage.getItem("maestroID") || 1;
+
+    const personaje = obtenerPersonaje(id);
+
+    generoActual = personaje.genero;
+
+    document.getElementById("nombreRPG").textContent =
+    personaje.nombre;
+
+    document.getElementById("retratoMaestro").src =
+    personaje.imagen;
+
+    document.getElementById("textoRPG").textContent =
+    "Presiona suma o resta para contar pingüinos.";
+
+    actualizarPantalla();
+
+    hablar(
+        "Presiona suma o resta para contar pingüinos",
+        generoActual
+    );
+};
+</script>
+
+</body>
+</html>

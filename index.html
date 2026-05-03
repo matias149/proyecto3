@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paso a Pasito</title>
+<link rel="stylesheet" href="estilos/style.css">
+</head>
+
+<body>
+
+<!-- MURO -->
+<div id="transicion" class="activo"></div>
+
+<!-- PANEL CENTRAL -->
+<div class="panel-central">
+
+    <div class="encabezado-panel">
+        <img src="estilos/logo.png" class="logo-panel">
+
+        <h1 class="titulo-panel">
+            paso a pasito
+        </h1>
+    </div>
+
+</div>
+
+<!-- BOTÓN LENGUAJES -->
+<button class="btn izquierda"
+onclick="irPagina('codigo/lenguajes.html')">
+
+    <img src="estilos/image.png" alt="Lenguajes">
+
+</button>
+
+<!-- BOTÓN MATEMÁTICAS -->
+<button class="btn derecha"
+onclick="irPagina('codigo/matematicas.html')">
+
+    <img src="estilos/image2.png" alt="Matemáticas">
+
+</button>
+
+<!-- BOTÓN PERSONAJES -->
+<button style="margin-bottom:80px;"
+class="btn-maestros"
+onclick="abrirMaestros()">
+
+👨‍🏫 Personajes
+
+</button>
+
+<!-- PANEL PERSONAJES -->
+<div id="panelMaestros"
+class="panel-maestros oculto">
+
+    <button class="cerrar-panel"
+    onclick="cerrarMaestros()">✖</button>
+
+    <h2 class="titulo-maestros">
+        Elige un personaje
+    </h2>
+
+    <div class="lista-maestros">
+
+        <!-- HOMBRES -->
+        <img src="estilos/profe1.png"
+        class="mini-maestro"
+        onclick="elegirMaestro(1)">
+
+        <img src="estilos/profe2.png"
+        class="mini-maestro"
+        onclick="elegirMaestro(2)">
+
+        <img src="estilos/profe3.png"
+        class="mini-maestro"
+        onclick="elegirMaestro(3)">
+
+        <!-- PRINCESAS -->
+        <img src="estilos/princesa1.png"
+        class="mini-maestro"
+        onclick="elegirMaestro(4)">
+
+        <img src="estilos/princesa2.png"
+        class="mini-maestro"
+        onclick="elegirMaestro(5)">
+
+    </div>
+
+    <div class="zona-dialogo">
+
+        <img id="maestroGrande"
+        src="estilos/profe1.png"
+        class="maestro-grande">
+
+        <div class="burbuja-dialogo">
+
+            <h3 id="nombreMaestro">
+                Sonic
+            </h3>
+
+            <p id="textoMaestro">
+                Selecciona un personaje.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =========================
+   VOZ GENERAL
+========================= */
+function hablar(texto, genero){
+
+    const mensaje =
+    new SpeechSynthesisUtterance(texto);
+
+    let voces =
+    speechSynthesis.getVoices();
+
+    mensaje.lang = "es-MX";
+
+    if(genero == "mujer"){
+
+        let voz =
+        voces.find(v =>
+        v.name.toLowerCase().includes("sabina")) ||
+
+        voces.find(v =>
+        v.name.toLowerCase().includes("helena")) ||
+
+        voces.find(v =>
+        v.lang.includes("es"));
+
+        if(voz) mensaje.voice = voz;
+
+        mensaje.pitch = 1.7;
+        mensaje.rate = 1.05;
+
+    }else{
+
+        let voz =
+        voces.find(v =>
+        v.name.toLowerCase().includes("microsoft")) ||
+
+        voces.find(v =>
+        v.lang.includes("es"));
+
+        if(voz) mensaje.voice = voz;
+
+        mensaje.pitch = 1.15;
+        mensaje.rate = 1;
+    }
+
+    speechSynthesis.cancel();
+    speechSynthesis.speak(mensaje);
+}
+
+/* =========================
+   OBTENER DATOS PERSONAJE
+========================= */
+function obtenerPersonaje(id){
+
+    if(id == 1){
+        return {
+            nombre:"Sonic",
+            imagen:"estilos/profe1.png",
+            genero:"hombre",
+            texto:"Vamos a aprender letras."
+        };
+    }
+
+    if(id == 2){
+        return {
+            nombre:"Mario Bros",
+            imagen:"estilos/profe2.png",
+            genero:"hombre",
+            texto:"Vamos a aprender números."
+        };
+    }
+
+    if(id == 3){
+        return {
+            nombre:"Leonardo",
+            imagen:"estilos/profe3.png",
+            genero:"hombre",
+            texto:"Completa niveles para ganar."
+        };
+    }
+
+    if(id == 4){
+        return {
+            nombre:"Peach",
+            imagen:"estilos/princesa1.png",
+            genero:"mujer",
+            texto:"Hola. Aprendamos juntos."
+        };
+    }
+
+    if(id == 5){
+        return {
+            nombre:"Elsa",
+            imagen:"estilos/princesa2.png",
+            genero:"mujer",
+            texto:"Estoy lista para ayudarte."
+        };
+    }
+
+    return {
+        nombre:"Sonic",
+        imagen:"estilos/profe1.png",
+        genero:"hombre",
+        texto:"Bienvenido."
+    };
+}
+
+/* =========================
+   TRANSICIÓN INICIAL
+========================= */
+window.onload = ()=>{
+
+    const t =
+    document.getElementById("transicion");
+
+    setTimeout(()=>{
+        t.classList.remove("activo");
+    },50);
+
+    let id =
+    localStorage.getItem("maestroID") || 1;
+
+    mostrarPersonaje(id);
+};
+
+/* =========================
+   CAMBIAR PÁGINA
+========================= */
+function irPagina(pagina){
+
+    const t =
+    document.getElementById("transicion");
+
+    t.classList.add("activo");
+
+    setTimeout(()=>{
+        location.href = pagina;
+    },800);
+}
+
+/* =========================
+   ABRIR / CERRAR PANEL
+========================= */
+function abrirMaestros(){
+    document.getElementById("panelMaestros")
+    .classList.remove("oculto");
+}
+
+function cerrarMaestros(){
+    document.getElementById("panelMaestros")
+    .classList.add("oculto");
+}
+
+/* =========================
+   MOSTRAR PERSONAJE
+========================= */
+function mostrarPersonaje(id){
+
+    let p = obtenerPersonaje(id);
+
+    document.getElementById("maestroGrande").src =
+    p.imagen;
+
+    document.getElementById("nombreMaestro").textContent =
+    p.nombre;
+
+    document.getElementById("textoMaestro").textContent =
+    p.texto;
+}
+
+/* =========================
+   ELEGIR PERSONAJE
+========================= */
+function elegirMaestro(id){
+
+    localStorage.setItem("maestroID", id);
+
+    let p = obtenerPersonaje(id);
+
+    mostrarPersonaje(id);
+
+    hablar(p.texto, p.genero);
+}
+
+</script>
+
+</body>
+</html>

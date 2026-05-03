@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matemáticas - Nivel 2</title>
+<link rel="stylesheet" href="../estilos/style.css">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    overflow:hidden;
+}
+
+.titulo-nivel{
+    text-align:center;
+    margin-top:18px;
+    font-size:38px;
+}
+
+.btn-regresar{
+    position:absolute;
+    top:15px;
+    left:15px;
+    padding:10px 16px;
+    font-size:18px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    z-index:5;
+}
+
+.contador{
+    text-align:center;
+    font-size:28px;
+    font-weight:bold;
+    margin-top:10px;
+}
+
+.panel-principal{
+    width:90%;
+    max-width:1100px;
+    height:520px;
+    margin:20px auto;
+    border-radius:28px;
+    padding:25px;
+    box-sizing:border-box;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:30px;
+}
+
+.numero-zona{
+    width:220px;
+    text-align:center;
+    font-size:170px;
+    font-weight:bold;
+}
+
+.opciones-zona{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:25px;
+}
+
+.bloque{
+    height:190px;
+    border:none;
+    border-radius:28px;
+    cursor:pointer;
+    position:relative;
+    transition:0.45s;
+    display:flex;
+    flex-wrap:wrap;
+    align-content:center;
+    justify-content:center;
+    gap:10px;
+    padding:18px;
+    background:#ff6b6b;
+}
+
+.bloque:hover{
+    transform:scale(1.02);
+}
+
+.bloque.sale-derecha{
+    transform:translateX(900px) rotate(15deg);
+    opacity:0;
+}
+
+.pinguino{
+    width:62px;
+    height:62px;
+    object-fit:contain;
+}
+
+.dialogo-rpg{
+    width:85%;
+    margin:auto;
+}
+
+.retrato{
+    width:90px;
+}
+
+#transicion{
+    position:fixed;
+    top:-150vh;
+    left:0;
+    width:100%;
+    height:150vh;
+    background-image: url("../estilos/fondolegos2.png");
+    z-index:999;
+    transition:0.8s;
+}
+</style>
+</head>
+
+<body>
+
+<div id="transicion"></div>
+
+<button class="btn-regresar" onclick="irPagina('matematicas.html')">
+⬅ Volver
+</button>
+
+<h1 class="titulo-nivel">Nivel 2</h1>
+
+<div class="panel-central">
+    <div class="dialogo-rpg">
+
+        <img id="retratoMaestro"
+        src="../estilos/profe1.png"
+        class="retrato">
+
+        <div class="caja-texto">
+            <h3 id="nombreRPG">Sonic</h3>
+            <p id="textoRPG">Escoge el grupo correcto.</p>
+        </div>
+
+    </div>
+</div>
+
+<div class="contador">
+Aciertos: <span id="contadorAciertos">0</span>/3
+</div>
+
+<div class="panel-principal">
+
+    <div class="numero-zona" id="numeroObjetivo">2</div>
+
+    <div class="opciones-zona">
+
+        <button class="bloque" id="opcion1"></button>
+        <button class="bloque" id="opcion2"></button>
+
+    </div>
+
+</div>
+
+<script>
+let generoActual = "hombre";
+let aciertos = 0;
+let respuestaCorrecta = 1;
+
+/* =====================
+PERSONAJES
+===================== */
+function obtenerPersonaje(id){
+
+    id = Number(id) || 1;
+
+    if(id == 1) return {
+        nombre:"Sonic",
+        imagen:"../estilos/profe1.png",
+        genero:"hombre"
+    };
+
+    if(id == 2) return {
+        nombre:"Mario Bros",
+        imagen:"../estilos/profe2.png",
+        genero:"hombre"
+    };
+
+    if(id == 3) return {
+        nombre:"Leonardo",
+        imagen:"../estilos/profe3.png",
+        genero:"hombre"
+    };
+
+    if(id == 4) return {
+        nombre:"Peach",
+        imagen:"../estilos/princesa1.png",
+        genero:"mujer"
+    };
+
+    if(id == 5) return {
+        nombre:"Cenicienta",
+        imagen:"../estilos/princesa2.png",
+        genero:"mujer"
+    };
+
+    return {
+        nombre:"Sonic",
+        imagen:"../estilos/profe1.png",
+        genero:"hombre"
+    };
+}
+
+/* =====================
+VOZ
+===================== */
+function hablar(texto,genero){
+
+    speechSynthesis.cancel();
+
+    function reproducir(){
+
+        const mensaje =
+        new SpeechSynthesisUtterance(texto);
+
+        const voces =
+        speechSynthesis.getVoices();
+
+        let voz = null;
+
+        if(genero == "mujer"){
+
+            voz =
+            voces.find(v=>v.name.includes("Sabina")) ||
+            voces.find(v=>v.name.includes("Helena")) ||
+            voces.find(v=>v.lang.includes("es"));
+
+            mensaje.pitch = 1.7;
+
+        }else{
+
+            voz =
+            voces.find(v=>v.name.includes("Microsoft")) ||
+            voces.find(v=>v.lang.includes("es"));
+
+            mensaje.pitch = 1;
+        }
+
+        if(voz) mensaje.voice = voz;
+
+        mensaje.rate = 1;
+        mensaje.lang = "es-MX";
+
+        speechSynthesis.speak(mensaje);
+    }
+
+    let voces = speechSynthesis.getVoices();
+
+    if(voces.length == 0){
+        speechSynthesis.onvoiceschanged = reproducir;
+    }else{
+        reproducir();
+    }
+}
+
+/* =====================
+APLAUSO
+===================== */
+function aplauso(){
+
+    const audio =
+    new Audio("../estilos/aplauso.mp3");
+
+    audio.volume = 0.7;
+    audio.play();
+}
+
+/* =====================
+RANDOM
+===================== */
+function aleatorio(min,max){
+    return Math.floor(
+        Math.random()*(max-min+1)
+    ) + min;
+}
+
+/* =====================
+DIBUJAR BLOQUE
+===================== */
+function dibujarBloque(id,cantidad){
+
+    const bloque =
+    document.getElementById(id);
+
+    bloque.innerHTML = "";
+
+    for(let i=0;i<cantidad;i++){
+
+        const img =
+        document.createElement("img");
+
+        img.src =
+        "../estilos/pinguino.png";
+
+        img.className = "pinguino";
+
+        bloque.appendChild(img);
+    }
+}
+
+/* =====================
+NUEVA RONDA
+===================== */
+function nuevaRonda(){
+
+    const numero =
+    aleatorio(1,6);
+
+    let incorrecto =
+    aleatorio(1,6);
+
+    while(incorrecto == numero){
+        incorrecto = aleatorio(1,6);
+    }
+
+    const correctaArriba =
+    Math.random() < 0.5;
+
+    document.getElementById(
+    "numeroObjetivo").textContent = numero;
+
+    if(correctaArriba){
+
+        dibujarBloque("opcion1",numero);
+        dibujarBloque("opcion2",incorrecto);
+        respuestaCorrecta = 1;
+
+    }else{
+
+        dibujarBloque("opcion1",incorrecto);
+        dibujarBloque("opcion2",numero);
+        respuestaCorrecta = 2;
+    }
+
+    document.getElementById(
+    "opcion1").className = "bloque";
+
+    document.getElementById(
+    "opcion2").className = "bloque";
+}
+
+/* =====================
+ELEGIR
+===================== */
+function elegir(opcion){
+
+    if(opcion == respuestaCorrecta){
+
+        aciertos++;
+
+        document.getElementById(
+        "contadorAciertos").textContent =
+        aciertos;
+
+        aplauso();
+
+        hablar(
+        "Muy bien",
+        generoActual
+        );
+
+        if(aciertos >= 3){
+
+            document.getElementById(
+            "textoRPG").textContent =
+            "Ganaste el nivel";
+
+            hablar(
+            "Ganaste el nivel",
+            generoActual
+            );
+
+            setTimeout(()=>{
+                irPagina("nivel4.html");
+            },1800);
+
+        }else{
+
+            setTimeout(()=>{
+                nuevaRonda();
+            },900);
+        }
+
+    }else{
+
+        const malo =
+        document.getElementById(
+        opcion == 1 ?
+        "opcion1" :
+        "opcion2"
+        );
+
+        malo.classList.add(
+        "sale-derecha"
+        );
+
+        hablar(
+        "Intenta otra vez",
+        generoActual
+        );
+
+        setTimeout(()=>{
+
+            if(opcion == 1){
+                document.getElementById(
+                "opcion2").style.margin =
+                "0 auto";
+            }else{
+                document.getElementById(
+                "opcion1").style.margin =
+                "0 auto";
+            }
+
+        },300);
+    }
+}
+
+/* =====================
+PAGINA
+===================== */
+function irPagina(pagina){
+
+    const t =
+    document.getElementById(
+    "transicion"
+    );
+
+    t.style.top = "0";
+
+    setTimeout(()=>{
+        location.href = pagina;
+    },800);
+}
+
+/* =====================
+INICIO
+===================== */
+window.onload = ()=>{
+
+    const t =
+    document.getElementById(
+    "transicion"
+    );
+
+    t.style.top = "0";
+
+    setTimeout(()=>{
+        t.style.top = "-150vh";
+    }, 100);
+
+    const personaje =
+    obtenerPersonaje(
+    localStorage.getItem(
+    "maestroID"
+    ) || 1
+    );
+
+    generoActual =
+    personaje.genero;
+
+    document.getElementById(
+    "nombreRPG").textContent =
+    personaje.nombre;
+
+    document.getElementById(
+    "retratoMaestro").src =
+    personaje.imagen;
+
+    document.getElementById(
+    "textoRPG").textContent =
+    "Escoge el grupo con la cantidad correcta.";
+
+    hablar(
+    "Escoge el grupo con la cantidad correcta",
+    generoActual
+    );
+
+    document.getElementById(
+    "opcion1").onclick =
+    ()=>elegir(1);
+
+    document.getElementById(
+    "opcion2").onclick =
+    ()=>elegir(2);
+
+    nuevaRonda();
+};
+</script>
+
+</body>
+</html>
